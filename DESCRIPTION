@@ -17,4 +17,4 @@ Suggests: knitr, rmarkdown
 VignetteBuilder: knitr
 URL: https://preblek.github.io/ladpowtuke/, https://github.com/preblek/ladpowtuke
 BugReports: https://github.com/preblek/ladpowtuke/issues
-Config/Needs/website: pkgdown, ragg
+Config/Needs/website: pkgdown (>= 2.2.1), pkgload, pkgbuild, ragg, xml2
