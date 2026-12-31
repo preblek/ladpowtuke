@@ -73,10 +73,39 @@ year, I had 20 commercial relationships but only one value of GDP
 for that target that year. Those 1,094 observations represented just
 41 target-years across 10 countries.
 
-With so few large economies to compare, the shape I allowed each
-curve to take mattered a great deal. The sparse data give me reason
-to be cautious about both curves. They can't tell me which one to
-believe.
+The ticks give me reason to be cautious about both curves. They
+can't tell me which one to believe.
+
+## What I missed by looking only at expansion
+
+In my eagerness to see whether I had found Goldilocks again, I had
+concentrated on expansion. But much of the paper was about the
+distinction between an EU member maintaining its share of a
+sanctioned state's trade and losing ground in that market. So I
+went back to the same two sets of predictions and plotted all three
+outcomes.
+
+```{r study-outcomes, echo=FALSE, fig.alt="At 1.5 trillion dollars the levels and log specifications respectively predict 34.7 and 26.8 percent contraction, 30.4 and 22.1 percent stability, and 34.9 and 51.1 percent expansion."}
+knitr::include_graphics("figures/target-gdp-outcomes.png")
+```
+
+*The three panels use the same research models, prediction settings
+and scales. The dotted lines mark \$830 billion for reference. Within
+each model the three probabilities add up to 100% at any given GDP.*
+
+Go back to \$500 billion, where the estimates for expansion were
+only one percentage point apart. With GDP in levels, stability was
+more likely than contraction (30.7% versus 28.0%). With log GDP,
+**the order reversed**. Contraction was more likely than stability
+(31.7% versus 26.0%). The intervals overlap considerably, so I'd be
+cautious about ranking the two outcomes. Still, the apparent agreement
+on expansion told me very little about the comparison that had
+motivated the paper in the first place.
+
+At \$1.5 trillion, the log specification puts the probability of
+expansion 16.2 percentage points higher. The difference comes almost
+equally from lower probabilities of contraction (7.9 points) and
+stability (8.3 points).
 
 ## What logging GDP changed
 
