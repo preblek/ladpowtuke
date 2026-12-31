@@ -35,24 +35,31 @@ resolve_input <- function(x, variable, expr, variable_expr) {
   list(x = as.numeric(x), label = label)
 }
 
-ladder_data <- function(input, transformations, sample) {
+resolve_rungs <- function(transformations) {
   if (is.null(transformations)) transformations <- names(rungs)[1:9]
   if (!is.character(transformations) || !length(transformations) ||
       anyNA(transformations) || anyDuplicated(transformations) ||
       !all(transformations %in% names(rungs)))
     stop("Choose distinct transformations from: ",
          paste(names(rungs), collapse = ", "), ".", call. = FALSE)
-  transformations <- unname(transformations)
+  unname(transformations)
+}
+
+# Preserve input positions so pairs can be compared without dropping a row.
+apply_rung <- function(v, key) {
+  domain <- is.finite(v) & switch(key, sqrt = v >= 0, log = , invsqrt = v > 0,
+                                 inverse = , invsq = , invcube = v != 0,
+                                 log1p = v > -1, TRUE)
+  y <- rep(NA_real_, length(v))
+  y[domain] <- rungs[[key]][[3L]](v[domain])
+  list(key = key, y = y, valid = is.finite(y), outside = sum(!domain))
+}
+
+ladder_data <- function(input, transformations, sample) {
+  transformations <- resolve_rungs(transformations)
   x <- input$x
   v <- x[is.finite(x)]
-  values <- lapply(transformations, function(key) {
-    domain <- switch(key, sqrt = v >= 0, log = , invsqrt = v > 0,
-                     inverse = , invsq = , invcube = v != 0,
-                     log1p = v > -1, rep(TRUE, length(v)))
-    y <- rep(NA_real_, length(v))
-    y[domain] <- rungs[[key]][[3L]](v[domain])
-    list(key = key, y = y, valid = is.finite(y), outside = sum(!domain))
-  })
+  values <- lapply(transformations, function(key) apply_rung(v, key))
   common <- Reduce("&", lapply(values, function(a) a$valid))
   if (sample == "common" && !any(common))
     stop("No observations are valid for every requested transformation.",

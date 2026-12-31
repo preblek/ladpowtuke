@@ -119,8 +119,8 @@ doubling a \$500 billion economy.
 ```{r changes}
 before <- c(10, 1000, 500)  # billions of US dollars
 after  <- c(20, 1010, 1000)
-data.frame(before, after, change_billions = after - before,
-           change_log = round(log(after) - log(before), 3))
+changes <- ladder_changes(before, after, units = "USD billions")
+print(changes, digits = 4)
 ```
 
 I wanted to allow for the possibility that expansion became less
@@ -211,14 +211,20 @@ I would start by repeating the count that gave me pause in the paper.
 I'll use the same \$830 billion reference point so you can see how
 the count works with the simulated data.
 
-```{r repeated-gdp}
-large <- trade_example[gdp > 830, c("target", "period")]
-c(rows = nrow(large), target_periods = nrow(unique(large)),
-  targets = length(unique(large$target)))
+```{r repeated-gdp, fig.alt="Counts by GDP range in the simulated panel. Each target-period contributes eight rows."}
+coverage <- ladder_support(
+  trade_example, target_gdp_billions, breaks = c(100, 500, 830),
+  ids = list(targets = "target", target_periods = c("target", "period")),
+  units = "USD billions"
+)
+coverage
+plot(coverage, counts = c("n_rows", "n_target_periods", "n_targets"),
+     title = "How many targets contribute to each GDP range?")
+large <- subset(coverage, lower == 830)
 ```
 
-The `r nrow(large)` rows above \$830 billion represent only
-`r nrow(unique(large))` distinct target-periods. Here I know exactly
+The `r large$n_rows` rows above \$830 billion represent only
+`r large$n_target_periods` distinct target-periods. Here I know exactly
 why. Each target's GDP appears eight times per period, once for each
 trading partner. Logging GDP makes the distribution more symmetric.
 It doesn't give me any more large economies to compare.

@@ -16,6 +16,62 @@ data(trade_example)
 forms <- c("identity", "log", "asinh")
 ```
 
+## Compare the same increase on four scales
+
+Suppose we add 10 billion dollars to economies worth 10, 100 and
+1,000 billion dollars. The change in dollars is identical in all
+three cases. See how much the starting value matters once we take logs.
+
+```{r changes, fig.height=5.3, fig.alt="For the same 10 billion dollar increase, log changes fall from 0.693 to 0.095 to 0.010 as starting GDP increases."}
+start <- c(10, 100, 1000)
+changes <- ladder_changes(start, start + 10, units = "USD billions")
+print(changes, digits = 4)
+plot(changes, title = "Adding 10 billion dollars to three economies")
+```
+
+Read down each panel. Every column of changes gives the transformed
+ending value minus the transformed starting value. These are changes
+in the predictor. To see how predicted probabilities can differ across
+specifications, see the [trade tutorial](trade.html).
+
+Try doubling each economy instead. All three log changes equal
+`log(2)`, about 0.693.
+
+```{r doubling}
+ladder_changes(start, 2 * start, transformations = c("identity", "log"))
+```
+
+## Count the countries behind the rows
+
+Each target in the simulated panel has eight trading partners. A
+target's GDP appears once for every partner in each period. Count
+each target once per interval, then count distinct combinations of
+target and period.
+
+```{r coverage, fig.height=3.9, fig.alt="In the simulated data, 56 rows above 830 billion dollars represent seven target-periods and two targets."}
+coverage <- ladder_support(
+  trade_example, target_gdp_billions, breaks = c(100, 500, 830),
+  ids = list(targets = "target", target_periods = c("target", "period")),
+  units = "USD billions"
+)
+coverage
+plot(coverage, counts = c("n_rows", "n_target_periods", "n_targets"),
+     title = "Which economies contribute to each GDP range?")
+```
+
+The last row covers GDP strictly above 830 billion dollars. Those
+56 rows represent seven target-periods across two countries. A country
+can move between intervals over time, so adding the country counts
+would count some targets more than once.
+
+Both plots are editable ggplot2 objects. For example, save the support
+plot with just the counts of countries and periods.
+
+```{r save-coverage, eval=FALSE}
+p <- plot(coverage, counts = c("n_targets", "n_target_periods"))
+ladder_save(p, "coverage.pdf", width = 9, height = 4)
+```
+
 ## Keep track of shared borders
 
 A distance of zero means that the two countries share a border. When

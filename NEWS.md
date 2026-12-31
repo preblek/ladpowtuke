@@ -1,3 +1,12 @@
+# ladpowtuke 0.4.0
+
+* Compare signed differences between pairs of values with `ladder_changes()`.
+  Undefined changes remain visible as missing values.
+* Count rows, distinct values, and individual or composite identifiers by
+  interval with `ladder_support()`.
+* Use `plot()` on either table for an editable ggplot that works with
+  `ladder_save()`.
+
 # ladpowtuke 0.3.0
 
 First [GitHub release](https://github.com/preblek/ladpowtuke/releases/tag/v0.3.0).

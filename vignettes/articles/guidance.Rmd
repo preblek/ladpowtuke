@@ -47,6 +47,7 @@ data.frame(from, to, billions = to - from,
 On the original scale, the first two increases are the same size.
 On the log scale, the first and third are. In the second row, the
 same \$10 billion amounts to just 1% of the larger economy.
+Try [`ladder_changes()` with the same increase on four scales](examples.html#compare-the-same-increase-on-four-scales).
 
 **What the scale assumes depends on the model.** If GDP enters a
 linear regression once, with no interactions, equal dollar increases
@@ -122,6 +123,8 @@ near the ends of a curve. In the [sanctions study](trade.html#where-the-curves-p
 1,094 observations above \$830 billion represented just 41 target-years
 across ten countries. That distinction mattered more to my
 interpretation than the skewness of GDP.
+You can [repeat this count with `ladder_support()`](examples.html#count-the-countries-behind-the-rows)
+using the simulated panel.
 
 ## 4. Check the conclusion you would put in the paper
 

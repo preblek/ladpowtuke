@@ -7,7 +7,7 @@ statistics and editable ggplot2 graphics. It does not fit models.
 [Tutorial](https://preblek.github.io/ladpowtuke/articles/trade.html) |
 [Examples](https://preblek.github.io/ladpowtuke/articles/examples.html) |
 [Reference](https://preblek.github.io/ladpowtuke/reference/index.html) |
-[Download the first release](https://github.com/preblek/ladpowtuke/releases/tag/v0.3.0)
+[Download version 0.4.0](https://github.com/preblek/ladpowtuke/releases/tag/v0.4.0)
 
 ## Getting started
 
@@ -60,6 +60,34 @@ reverse the ordering of positive values. Request `asinh` and `log1p`
 explicitly to compare alternatives that retain zeros.
 
 See `?ladder_hist` for details about the plots and summary columns.
+
+## Compare changes and count distinct units (0.4.0)
+
+An extra 10 billion dollars doubles a 10 billion dollar economy and adds
+only one percent to a trillion dollar economy. Compare the same increase
+on four scales, then count how many targets and target-periods contribute
+to each range of GDP in the simulated panel.
+
+```r
+gdp <- c(10, 100, 1000)
+changes <- ladder_changes(gdp, gdp + 10, units = "USD billions")
+changes
+plot(changes)
+
+support <- ladder_support(
+  trade_example, target_gdp_billions, breaks = c(100, 500, 830),
+  ids = list(targets = "target", target_periods = c("target", "period")),
+  units = "USD billions"
+)
+support
+plot(support, counts = c("n_rows", "n_target_periods", "n_targets"))
+```
+
+Each interval includes its upper endpoint. The last row counts GDP
+strictly above 830 billion dollars. A target can contribute to several
+intervals over time, so adding up the target counts can double count it.
+See the [practical guide](https://preblek.github.io/ladpowtuke/articles/guidance.html)
+for help choosing a scale.
 
 ## Edit and export plots
 

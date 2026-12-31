@@ -4,7 +4,7 @@
 <p class="ladpowtuke-kicker">THE LADPOWTUKE R PACKAGE</p>
 <p class="ladpowtuke-lead">Taking the log of distance removes every pair of countries that shares a border. How much does that change what you see?</p>
 <p>Compare Tukey’s ladder of powers with other transformations in R. Inspect the distribution of each variable, count the observations you lose and repeat the comparison on the same rows.</p>
-<p class="ladpowtuke-actions"><a class="btn btn-primary" href="articles/trade.html">Start the tutorial</a> <a class="btn btn-outline-primary" href="articles/examples.html">Explore the examples</a></p>
+<p class="ladpowtuke-actions"><a class="btn btn-primary" href="articles/examples.html#compare-the-same-increase-on-four-scales">Try the new functions</a> <a class="btn btn-outline-primary" href="articles/trade.html">Start the tutorial</a></p>
 </div>
 
 <figure class="ladpowtuke-hero">
@@ -12,13 +12,25 @@
 <figcaption>Two pairs of countries share a border in all five periods. The natural log excludes those ten observations. The inverse hyperbolic sine keeps them at zero, well to the left of the other pairs.</figcaption>
 </figure>
 
+## New in 0.4.0
+
+An extra $10 billion doubles a $10 billion economy but adds only 1% to a
+trillion-dollar economy. [`ladder_changes()`](reference/ladder_changes.html)
+shows what that increase looks like on each scale.
+[**Compare the changes**](articles/examples.html#compare-the-same-increase-on-four-scales)
+
+In the simulated trade data, 56 observations above $830 billion represent
+only two countries. [`ladder_support()`](reference/ladder_support.html)
+counts rows, distinct values and identifiers within each range.
+[**Count countries and periods**](articles/examples.html#count-the-countries-behind-the-rows)
+
 ## Install ladpowtuke
 
-Download the [R source package for version 0.3.0](https://github.com/preblek/ladpowtuke/releases/download/v0.3.0/ladpowtuke_0.3.0.tar.gz) and run these commands from your download folder in R 4.1 or later.
+Download the [R source package for version 0.4.0](https://github.com/preblek/ladpowtuke/releases/download/v0.4.0/ladpowtuke_0.4.0.tar.gz) and run these commands from your download folder in R 4.1 or later.
 
 ```r
 install.packages(c("ggplot2", "rlang", "scales"))
-install.packages("ladpowtuke_0.3.0.tar.gz", repos = NULL, type = "source")
+install.packages("ladpowtuke_0.4.0.tar.gz", repos = NULL, type = "source")
 library(ladpowtuke)
 ```
 

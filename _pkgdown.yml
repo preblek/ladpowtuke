@@ -34,6 +34,9 @@ reference:
 - title: Compare transformations
   desc: Explore distributions with ladder_hist(), ladder_qq() and ladder_summary().
   contents: [ladder_hist]
+- title: Interpret scales and count distinct units
+  desc: Compare meaningful changes and see how many cases support each range.
+  contents: [ladder_changes, ladder_support]
 - title: Save your plots
   contents: [ladder_save]
 - title: Practice data
