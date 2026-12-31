@@ -1,3 +1,12 @@
+# ladpowtuke 0.5.0
+
+* Plot saved predictions on a common scale with `ladder_compare()`.
+  Check the prediction grid and optionally compare estimation row IDs.
+* Use `ladder_contrasts()` to measure a change in one outcome or in the
+  gap between two outcomes. With posterior draws, changes are paired
+  by draw ID within each specification.
+* Both plot methods return editable ggplots. No model fitting is required.
+
 # ladpowtuke 0.4.0
 
 * Compare signed differences between pairs of values with `ladder_changes()`.

@@ -7,7 +7,7 @@ output: rmarkdown::html_document
 knitr::opts_chunk$set(fig.width=9, fig.height=3.9, out.width="100%", collapse=TRUE)
 ```
 
-Each example uses the package's simulated trade data or a short vector
+Each example uses the package's simulated trade data or hypothetical values
 defined below. Run this setup first.
 
 ```{r load}
@@ -137,6 +137,58 @@ round(data.frame(percent = pp, fraction = pp / 100,
 
 The last two columns differ by a factor of nearly 100 at 0.1 percent.
 At 10 percent the factor is closer to 30. Report the units used in the transformation.
+
+## Compare saved predictions
+
+Suppose I have already estimated two models. I used GDP in billions in
+the first and its natural log in the second. I want to know whether
+both suggest that expansion becomes more likely as GDP rises from
+$500 billion to $1.5 trillion.
+
+I use the same countries, controls and prediction settings in both.
+I label the predictions with GDP in billions so that 500 refers to the
+same economy on both curves. These numbers are illustrative.
+
+```{r compare-saved}
+levels_gdp <- data.frame(gdp = c(100, 500, 1500), p = c(.30, .40, .34))
+log_gdp <- data.frame(gdp = levels_gdp$gdp, p = c(.30, .36, .44))
+profiles <- ladder_compare(list(Levels = levels_gdp, Logged = log_gdp),
+                           "gdp", estimate = "p", scale = "probability")
+plot(profiles, title = "Predicted probability of expansion",
+     xlab = "GDP (billions of dollars)")
+changes <- ladder_contrasts(profiles, 500, 1500)
+changes[, c("model", "change", "direction_changed", "units")]
+```
+
+The first prediction falls from 40% to 34%. The second rises from 36%
+to 44%. The flag tells me the direction changes. It cannot tell me
+which specification to choose. I would check how many countries have
+economies this large with `ladder_support()` before interpreting that
+part of either curve.
+
+## Calculate a change within each posterior draw
+
+If all I saved were the two point estimates and their individual
+intervals, I could report the change but could not recover its credible
+interval. For that I need to know how the predictions moved together.
+Here are six hypothetical draws so you can check the calculation by hand.
+
+```{r paired-predictions}
+d <- expand.grid(id = 1:6, gdp = c(500, 1500))
+d$p <- c(.32, .34, .35, .36, .39, .40,
+         .37, .43, .42, .46, .45, .51)
+paired <- ladder_compare(d, "gdp", estimate = "p", draw = "id",
+                         scale = "probability")
+delta <- ladder_contrasts(paired, 500, 1500)
+delta[, c("change", "lower", "upper", "prob_positive", "n_draws")]
+plot(delta, title = "Change in expansion from $500 billion to $1.5 trillion")
+```
+
+For the first draw, the probability rises from 32% to 37%, a gain of
+5 percentage points. The six gains are 5, 9, 7, 10, 6 and 11 points.
+Their mean is 8 points. The interval comes from the distribution of
+those gains. With real data, use all available draws. Draw IDs must
+refer to the same draw at both endpoints within each model.
 
 ## Save one figure or a whole set
 

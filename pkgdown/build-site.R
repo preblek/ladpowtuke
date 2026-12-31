@@ -18,5 +18,6 @@ writeLines("Static site built with pkgdown.", "docs/.nojekyll")
 stopifnot(all(file.exists(file.path("docs", c("index.html", "articles/trade.html",
   "articles/examples.html", "articles/guidance.html", "reference/index.html", "reference/trade_example.html",
   "reference/ladder_changes.html", "reference/ladder_support.html",
+  "reference/ladder_compare.html", "reference/ladder_contrasts.html",
   "reference/ladder_hist.html", "reference/ladder_save.html", "news/index.html",
   "images/distance.png", "images/distance-mobile.png")))))

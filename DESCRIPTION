@@ -1,7 +1,7 @@
 Package: ladpowtuke
 Type: Package
-Title: Compare Distributions Across a Ladder of Transformations
-Version: 0.4.0
+Title: Compare Distributions and Predictions Across Transformations
+Version: 0.5.0
 Authors@R: person("Keith A.", "Preble", role = c("aut", "cre", "cph"),
     email = "preblek25@ecu.edu")
 Description: Compare histograms, normal quantile plots and descriptive
@@ -9,12 +9,14 @@ Description: Compare histograms, normal quantile plots and descriptive
     excluded observations and compare transformations on their own eligible
     observations or a common sample. Compare changes between specified values
     across scales and count distinct units within ranges of a predictor.
+    Compare supplied predictions and compute within-model contrasts
+    from point estimates or paired posterior draws without fitting models.
     See Tukey (1977, ISBN:9780201076165).
 License: MIT + file LICENSE
 Encoding: UTF-8
 LazyData: true
 Depends: R (>= 4.1.0)
-Imports: ggplot2 (>= 3.4.0), graphics, grDevices, grid, rlang, scales, stats, tools
+Imports: ggplot2 (>= 3.4.0), graphics, grDevices, grid, rlang, scales, stats, tools, utils
 Suggests: knitr, rmarkdown
 VignetteBuilder: knitr
 URL: https://preblek.github.io/ladpowtuke/, https://github.com/preblek/ladpowtuke

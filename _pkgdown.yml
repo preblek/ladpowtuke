@@ -12,7 +12,7 @@ template:
     code_font: "SFMono-Regular, Consolas, monospace"
 home:
   title: Choosing a scale for your data
-  description: Compare transformations in R, see which observations each one keeps and export editable ggplot2 figures.
+  description: Compare transformations in R, check which observations each one keeps and see how predicted outcomes change across models.
 navbar:
   structure:
     left: [guidance, tutorial, gallery, reference, news]
@@ -37,6 +37,9 @@ reference:
 - title: Interpret scales and count distinct units
   desc: Compare meaningful changes and see how many cases support each range.
   contents: [ladder_changes, ladder_support]
+- title: Compare saved predictions
+  desc: Plot alternative specifications and calculate changes between two predictor values.
+  contents: [ladder_compare, ladder_contrasts]
 - title: Save your plots
   contents: [ladder_save]
 - title: Practice data

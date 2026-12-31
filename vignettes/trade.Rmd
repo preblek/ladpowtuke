@@ -107,6 +107,10 @@ expansion 16.2 percentage points higher. The difference comes almost
 equally from lower probabilities of contraction (7.9 points) and
 stability (8.3 points).
 
+You can [repeat the comparison with the saved probabilities](https://preblek.github.io/ladpowtuke/articles/guidance.html#check-the-conclusion-you-would-put-in-the-paper).
+I use `ladder_compare()` to line up the three outcomes at the same GDP
+values and `ladder_contrasts()` to see which changes reverse direction.
+
 ## What logging GDP changed
 
 Both curves are plotted in dollars. I changed how GDP entered the

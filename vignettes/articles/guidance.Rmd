@@ -138,17 +138,19 @@ The following code uses rounded posterior mean predictions from
 The values are percentages. You can run this calculation without
 the study data or either fitted model.
 
-```{r compare-predictions}
-p <- data.frame(
-  outcome = c("Contraction", "Stability", "Expansion"),
-  levels_500 = c(28.04, 30.67, 41.29),
-  levels_1500 = c(34.71, 30.38, 34.91),
-  log_500 = c(31.68, 26.03, 42.29),
-  log_1500 = c(26.80, 22.07, 51.14)
+```{r compare-predictions, fig.alt="Expansion falls in the levels model and rises in the log model. Contraction also reverses direction. Stability declines in both."}
+library(ladpowtuke)
+grid <- expand.grid(outcome = c("Contraction", "Stability", "Expansion"),
+                    gdp = c(500, 1500))
+levels_gdp <- transform(grid, p = c(28.04, 30.67, 41.29, 34.71, 30.38, 34.91))
+log_gdp <- transform(grid, p = c(31.68, 26.03, 42.29, 26.80, 22.07, 51.14))
+profiles <- ladder_compare(
+  list("GDP in levels" = levels_gdp, "Log GDP" = log_gdp),
+  x = "gdp", outcome = "outcome", estimate = "p", scale = "percent"
 )
-with(p, data.frame(outcome,
-                   levels_pp = round(levels_1500 - levels_500, 2),
-                   log_pp = round(log_1500 - log_500, 2)))
+delta <- ladder_contrasts(profiles, from = 500, to = 1500)
+delta[, c("model", "outcome", "change", "direction_changed")]
+plot(delta, title = "Change as target GDP rises from $500 billion to $1.5 trillion")
 ```
 
 Moving from \$500 billion to \$1.5 trillion, the predicted probability
@@ -178,7 +180,7 @@ For a comparison of your own, I'd do the following.
    With Bayesian predictions, subtract the two probabilities within
    each posterior draw, then summarize those differences. The means
    above are enough to illustrate the calculation but cannot recover
-   its credible interval.
+   its credible interval. [Try the paired draws example](examples.html#calculate-a-change-within-each-posterior-draw).
 
 ## 5. Give each variable its own rationale
 
