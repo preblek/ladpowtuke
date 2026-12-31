@@ -24,6 +24,8 @@ library(ladpowtuke)
 
 For the latest development version, use `remotes::install_github("preblek/ladpowtuke")`.
 
+The [MIT License](https://github.com/preblek/ladpowtuke/blob/main/LICENSE.md) applies to ladpowtuke, including the original 0.3.0 release. That archive predates the license notice.
+
 ## Reproduce the comparison
 
 The package includes a [simulated trade panel](reference/trade_example.html). Each row describes one pair of countries in one period. The following code reproduces the three distributions above.

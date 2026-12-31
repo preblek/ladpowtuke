@@ -81,3 +81,9 @@ The last call writes four files, one PDF and one PNG for each of
 `mpg_identity` and `mpg_log`. JPEG, TIFF, EPS and SVG are also supported.
 SVG requires Cairo. Use `overwrite = TRUE` to replace existing files.
 Individual plots also work with `ggplot2::ggsave()`.
+
+## License
+
+The [MIT License](https://github.com/preblek/ladpowtuke/blob/main/LICENSE.md)
+applies to ladpowtuke, including version 0.3.0. The original release
+archive predates this license notice.
