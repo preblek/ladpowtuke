@@ -7,8 +7,8 @@ output: rmarkdown::html_document
 knitr::opts_chunk$set(fig.width=9, fig.height=3.9, out.width="100%", collapse=TRUE)
 ```
 
-Each example uses the package's simulated trade data or hypothetical values
-defined below. Run this setup first.
+The examples use simulated trade data, hypothetical values and a small
+table of saved predictions from my trade study. Run this setup first.
 
 ```{r load}
 library(ladpowtuke)
@@ -181,7 +181,6 @@ paired <- ladder_compare(d, "gdp", estimate = "p", draw = "id",
                          scale = "probability")
 delta <- ladder_contrasts(paired, 500, 1500)
 delta[, c("change", "lower", "upper", "prob_positive", "n_draws")]
-plot(delta, title = "Change in expansion from $500 billion to $1.5 trillion")
 ```
 
 For the first draw, the probability rises from 32% to 37%, a gain of
@@ -189,6 +188,53 @@ For the first draw, the probability rises from 32% to 37%, a gain of
 Their mean is 8 points. The interval comes from the distribution of
 those gains. With real data, use all available draws. Draw IDs must
 refer to the same draw at both endpoints within each model.
+
+## Compare all three trade trajectories
+
+In [my trade study](trade.html#what-i-missed-by-looking-only-at-expansion),
+the two models gave me nearly the same probability of expansion at
+\$500 billion in target GDP. At \$1.5 trillion, they disagreed by more
+than 16 percentage points. I wanted to see what happened to the
+probabilities of contraction and stability over the same range.
+
+These are the saved posterior means, in percent, averaged over the
+observed mix of sanctions and weighted equally across the 28 EU members.
+Each set of three values gives the probabilities of contraction,
+stability and expansion, in that order.
+
+```{r trade-contrasts, fig.width=9, fig.height=3.2, dpi=160, fig.alt="From 500 billion to 1.5 trillion dollars in target GDP, contraction changes by +6.67 points with GDP in levels and -4.89 with log GDP. Stability changes by -0.29 and -3.97 points. Expansion changes by -6.38 and +8.85 points."}
+grid <- expand.grid(outcome = c("Contraction", "Stability", "Expansion"),
+                    gdp = c(500, 1500))
+levels_gdp <- transform(grid, p = c(28.0390, 30.6698, 41.2912,
+                                    34.7084, 30.3779, 34.9137))
+log_gdp <- transform(grid, p = c(31.6819, 26.0315, 42.2866,
+                                 26.7957, 22.0655, 51.1388))
+trade <- ladder_compare(
+  list("GDP in levels" = levels_gdp, "Log GDP" = log_gdp),
+  x = "gdp", outcome = "outcome", estimate = "p", scale = "percent"
+)
+shifts <- ladder_contrasts(trade, from = 500, to = 1500)
+
+plot(shifts, title = "Trade trajectories as target GDP rises from $500 billion to $1.5 trillion") +
+  ggplot2::geom_segment(ggplot2::aes(x = 0, xend = change, yend = model),
+                        linewidth = 1.1) +
+  ggplot2::geom_label(ggplot2::aes(label = sprintf("%+.2f", change)),
+                      nudge_y = 0.24, fontface = "bold", size = 3.6,
+                      fill = "white", linewidth = 0) +
+  ggplot2::scale_x_continuous(limits = c(-11, 11), breaks = seq(-10, 10, 5))
+```
+
+Read each dot as the change in predicted probability between the two
+GDP values. In the first model, the probability of expansion falls by
+6.38 percentage points and almost all of that shift goes to contraction.
+In the second, expansion gains 8.85 points as both contraction and
+stability become less likely.
+
+I also changed how I measured the EU member's GDP, commercial dependence
+and distance. The comparison shows how much my conclusion depended on
+the specification. It cannot isolate the contribution of logging target
+GDP alone. I saved the means and pointwise intervals for this comparison,
+so I can show the changes but cannot recover their paired credible intervals.
 
 ## Save one figure or a whole set
 
