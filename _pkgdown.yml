@@ -15,9 +15,12 @@ home:
   description: Compare transformations in R, see which observations each one keeps and export editable ggplot2 figures.
 navbar:
   structure:
-    left: [tutorial, gallery, reference, news]
+    left: [guidance, tutorial, gallery, reference, news]
     right: [search, github]
   components:
+    guidance:
+      text: Guidance
+      href: articles/guidance.html
     tutorial:
       text: Tutorial
       href: articles/trade.html
@@ -26,7 +29,7 @@ navbar:
       href: articles/examples.html
 articles:
 - title: Explore transformations
-  contents: [trade, articles/examples]
+  contents: [articles/guidance, trade, articles/examples]
 reference:
 - title: Compare transformations
   desc: Explore distributions with ladder_hist(), ladder_qq() and ladder_summary().

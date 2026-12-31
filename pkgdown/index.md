@@ -51,6 +51,7 @@ The two transformed distributions now look remarkably similar. The first compari
 
 An additional 100 kilometers may matter more for two nearby countries than for two countries an ocean apart. That is a reason to consider a transformation. A more symmetric histogram alone cannot establish how distance affects trade.
 
+- [Read the practical guide](articles/guidance.html) to decide whether to transform a predictor and check whether your conclusions depend on that choice.
 - [Follow the tutorial](articles/trade.html) to compare GDP, commercial dependence and distance.
 - [Try the examples](articles/examples.html) to explore zeros, negative values, measurement units and plot exports.
 - [Browse the reference](reference/index.html) for function arguments and examples.

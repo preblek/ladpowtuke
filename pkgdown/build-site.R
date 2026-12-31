@@ -16,6 +16,6 @@ pkgload::unload("ladpowtuke")
 pkgdown::build_site(preview = FALSE)
 writeLines("Static site built with pkgdown.", "docs/.nojekyll")
 stopifnot(all(file.exists(file.path("docs", c("index.html", "articles/trade.html",
-  "articles/examples.html", "reference/index.html", "reference/trade_example.html",
+  "articles/examples.html", "articles/guidance.html", "reference/index.html", "reference/trade_example.html",
   "reference/ladder_hist.html", "reference/ladder_save.html", "news/index.html",
   "images/distance.png", "images/distance-mobile.png")))))

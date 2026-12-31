@@ -1,0 +1,221 @@
+---
+title: "Choosing a transformation in applied research"
+output: rmarkdown::html_document
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 9,
+                      fig.height = 3.7, out.width = "100%", dpi = 120)
+```
+
+I can make GDP look considerably more symmetric by taking its natural
+logarithm. I still have to explain to a reader why I think the difference
+between a \$10 billion economy and a \$20 billion economy matters for
+the question I'm asking.
+
+When I'm deciding whether to transform a predictor, I try to finish
+this sentence **before** I look at the results.
+
+> I expect a change from ___ to ___ to matter about as much as a
+> change from ___ to ___ because ___.
+
+The last blank is usually the hardest to fill in. Here is how I'd
+work through it using examples from my research on international trade.
+
+## 1. Put a number on a meaningful change
+
+Suppose I think that the size of a sanctioned state's economy helps
+explain whether its trading partners expand their commercial involvement
+there. I can make two quite different arguments about market size.
+
+* If I'm interested in how much additional business a market might
+  accommodate, I might compare economies that differ by **\$10 billion**.
+* If I'm interested in how large that difference is relative to the
+  original market, I might compare economies that differ by **a factor
+  of two**.
+
+Run these three comparisons in R. GDP is in billions of US dollars.
+
+```{r increments}
+from <- c(10, 1000, 500)
+to   <- c(20, 1010, 1000)
+data.frame(from, to, billions = to - from,
+           percent = 100 * (to / from - 1),
+           log_change = round(log(to) - log(from), 3))
+```
+
+On the original scale, the first two increases are the same size.
+On the log scale, the first and third are. In the second row, the
+same \$10 billion amounts to just 1% of the larger economy.
+
+**What the scale assumes depends on the model.** If GDP enters a
+linear regression once, with no interactions, equal dollar increases
+imply equal changes in the fitted mean, holding other predictors fixed.
+Replace GDP with log GDP and equal proportional increases imply equal
+changes in that mean. In a [logistic regression](https://stats.oarc.ucla.edu/other/mult-pkg/faq/general/faq-how-do-i-interpret-odds-ratios-in-logistic-regression/),
+the corresponding statement applies to log odds. The change in
+probability depends on where you start.
+
+## 2. Decide where another unit matters most
+
+I have a much easier time filling in the blanks for distance. An
+additional 400 kilometers might change how a firm ships its goods to
+a customer 100 kilometers away. I would be surprised if the same
+400 kilometers made as much difference on a journey of 10,100 kilometers.
+
+```{r distance-changes}
+km <- c(100, 10100)
+data.frame(from = km, to = km + 400,
+           km_change = 400,
+           log_change = round(log(km + 400) - log(km), 3))
+```
+
+The first increase is about 41 times as large as the second on
+the log scale. Whether trade rises or falls with distance is
+something I still have to estimate.
+
+Sometimes I expect the direction itself to change. In the
+[GDP example](trade.html), I wanted to allow for the possibility
+that commercial expansion first became more likely and then less
+likely as the size of a market increased. I included both a centered
+GDP term and its square. For the alternative I logged GDP, centered
+the result and squared that centered value. A bend is possible on
+either scale. Its location and even its presence within the observed
+range are empirical questions.
+
+## 3. Check what happens to the observations
+
+In my data, a minimum distance of zero meant the countries shared
+a border. I had a good reason to consider log distance and an equally
+good reason to worry about losing the neighbors.
+
+Try this with the simulated trade data included in `ladpowtuke`.
+
+```{r observations}
+library(ladpowtuke)
+data(trade_example)
+km <- trade_example$distance_km
+forms <- c("identity", "log", "asinh")
+s <- ladder_summary(km, transformations = forms)
+s[c("transformation", "n_zero", "n_used", "n_excluded", "n_common")]
+```
+
+```{r neighbors, fig.alt="Kilometers and asinh retain all 1,200 observations. Log distance omits the ten observations for countries that share a border."}
+ladder_hist(km, transformations = forms, normal = FALSE,
+            title = "Minimum distance between trading partners in kilometers")
+```
+
+The log excludes ten observations. Add `sample = "common"` to
+`ladder_hist()` to compare the same 1,190 observations in every panel.
+That lets you inspect the difference in scale among pairs with
+positive distances. It won't tell you anything about neighboring
+countries.
+
+The inverse hyperbolic sine, `asinh()`, retains zeros and increasingly
+compresses large positive values. The units matter. A trade share
+of 1% enters the calculation as 0.01 if I use fractions and 1 if I
+use percentage points. Try the [example with commercial dependence](examples.html#check-the-units-of-commercial-dependence)
+before deciding which changes near zero you want to preserve.
+
+I also count how many different countries contribute observations
+near the ends of a curve. In the [sanctions study](trade.html#where-the-curves-part-company),
+1,094 observations above \$830 billion represented just 41 target-years
+across ten countries. That distinction mattered more to my
+interpretation than the skewness of GDP.
+
+## 4. Check the conclusion you would put in the paper
+
+One sentence I might have written was *Commercial expansion becomes
+less likely among the largest sanctioned economies.* I can check that
+sentence directly by comparing predicted probabilities at two GDP
+values in each model.
+
+The following code uses rounded posterior mean predictions from
+[the two research models](trade.html#what-i-missed-by-looking-only-at-expansion).
+The values are percentages. You can run this calculation without
+the study data or either fitted model.
+
+```{r compare-predictions}
+p <- data.frame(
+  outcome = c("Contraction", "Stability", "Expansion"),
+  levels_500 = c(28.04, 30.67, 41.29),
+  levels_1500 = c(34.71, 30.38, 34.91),
+  log_500 = c(31.68, 26.03, 42.29),
+  log_1500 = c(26.80, 22.07, 51.14)
+)
+with(p, data.frame(outcome,
+                   levels_pp = round(levels_1500 - levels_500, 2),
+                   log_pp = round(log_1500 - log_500, 2)))
+```
+
+Moving from \$500 billion to \$1.5 trillion, the predicted probability
+of expansion **falls by about 6.4 percentage points** in the first
+model and **rises by about 8.9 points** in the second. I'd have to
+qualify that sentence. The direction of the change in contraction
+also reverses. Stability declines in both models, although by quite
+different amounts.
+
+In the second model I also logged the EU member's GDP and applied
+`asinh()` to commercial dependence and distance. These numbers show
+how sensitive the conclusion was to the two specifications. They
+cannot tell me how much of the difference came from logging target
+GDP alone.
+
+For a comparison of your own, I'd do the following.
+
+1. Use the same observations in both models. Verify the row identifiers
+   as well as the counts. If a transformation drops cases, first check
+   how the original model changes when restricted to the retained cases.
+2. Change one predictor at a time, updating any squares and interactions
+   involving that predictor. Keep the other model choices comparable.
+3. Predict the same outcomes at the same values in the original units,
+   with the same settings and weights for the other variables. Mark
+   where the observations fall on the horizontal axis.
+4. Calculate the change within each model and report its uncertainty.
+   With Bayesian predictions, subtract the two probabilities within
+   each posterior draw, then summarize those differences. The means
+   above are enough to illustrate the calculation but cannot recover
+   its credible interval.
+
+## 5. Give each variable its own rationale
+
+These are starting points I'd consider in a trade study. A different
+research question could lead to different choices for the same variables.
+
+| Predictor | Where I'd start | Comparison I'd want to defend |
+|:--|:--|:--|
+| EU embeddedness | Percentage points | Moving from 50% to 55% of trade within the EU versus 70% to 75%. |
+| Target GDP | Levels and log GDP | A larger market by a fixed dollar amount versus a market twice as large. Include both terms on the chosen scale if theory suggests a turning point. |
+| Trading partner GDP | Log GDP | A doubling of economic capacity for a small partner versus a large one. |
+| Commercial dependence | Percentage points and `asinh()` | The first percentage point of trade with a target versus a move from 10% to 11%. |
+| Trade openness | Original trade-to-GDP ratio | An increase of ten percentage points at different starting values. |
+| Geographic distance | Kilometers and `asinh()` | An extra 400 kilometers on a short journey versus a long one, retaining shared borders. |
+| Political distance | Original scale | The same change at different points on the foreign policy scale, provided the scale supports that interpretation. |
+| Sanctions duration | Years, allowing a flexible curve if warranted | One more year early in an episode versus one more year after a decade. A spline allows the slope to vary. |
+
+## 6. Keep the original scale when it makes sense
+
+If I have a clear interpretation for a one-unit change and no
+compelling reason to transform the predictor, I start with the
+original units. A predictor can be highly skewed and still be useful
+on that scale. A normal-looking histogram tells me little about how
+well the model describes the relationship I care about.
+
+When two scales are plausible, I explain why I considered both.
+If prediction matters, I compare their performance on the same
+held-out observations. For predictions about countries I haven't
+observed before, I'd hold out whole countries. Leaving out one year
+while keeping all the other years for that country answers a different
+question.
+
+Here is the short paragraph I'd want to be able to write at the end.
+
+> I measured [predictor] in [units]. I used [scale] because [reason].
+> This choice retained [number] of [total] observations. Moving from
+> [starting value] to [ending value] changed the predicted [outcome]
+> by [amount]. Under [alternative specification], the corresponding
+> change was [amount]. This affects my interpretation because [reason].
+
+For more on connecting a theoretical argument to a functional form,
+see [Rönkkö and colleagues (2022)](https://doi.org/10.1177/1094428121991907)
+and the [annotated readings](trade.html#further-reading).
