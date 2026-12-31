@@ -1,0 +1,249 @@
+---
+title: "Choosing a scale for GDP, trade dependence and distance"
+output:
+  rmarkdown::html_vignette:
+    toc: true
+    toc_depth: 2
+vignette: >
+  %\VignetteIndexEntry{Choosing a scale for GDP, trade dependence and distance}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(collapse=TRUE,comment="#>",fig.width=8,fig.height=3.4,
+                      out.width="100%",dpi=120,dev="png")
+library(ladpowtuke)
+```
+
+Imagine comparing two pairs of trading partners. One pair shares a border.
+The second pair is 20 kilometers apart. A logarithm seems attractive because
+a change of 20 kilometers may matter much less to two countries already
+5,000 kilometers apart. Yet the first pair has a distance of zero. Taking
+logs would remove the very comparison that motivated the transformation.
+
+All examples use `trade_example`, a simulated panel included in the
+package. Eight fictional trading partners trade with 30 targets over
+five periods. Each row describes one partner, target and period. A
+target's GDP appears eight times in each period, once for each partner.
+
+```{r load-data}
+library(ladpowtuke)
+data("trade_example")
+dim(trade_example)
+head(trade_example)
+```
+
+The example is designed to illustrate choices about measurement. It
+contains no records from an empirical study. See `?trade_example` for
+variable definitions.
+
+## First decide what a change means
+
+For an economy of 10 billion dollars, an increase of 10 billion doubles
+its size. For an economy of 1 trillion dollars, the same increase amounts
+to one percent. If the economic argument concerns an additional dollar of
+market size, begin with GDP in levels. If it concerns proportional increases,
+begin with log GDP. Doubling adds the same amount, log(2), at any positive
+starting value on the log scale.
+
+Tukey's ladder orders transformations by power. Moving down from the
+original scale to a square root and then a logarithm compresses large
+positive values. Moving up to a square or cube spreads them apart.
+A logarithm occupies the zero-power position by convention. The default
+grid uses the nine expressions in Stata's graphical ladder, including
+ordinary reciprocals. For positive inputs these reciprocals reverse order.
+Choosing a direction matters when interpreting an association.
+
+```{r first-steps}
+gdp <- trade_example$target_gdp_billions
+choices <- c("identity", "sqrt", "log")
+s <- ladder_summary(gdp, transformations = choices)
+s[c("formula", "n_used", "median", "skewness")]
+```
+
+## Inspect the shape of GDP
+
+GDP is measured in billions of US dollars. The histograms use separate
+axes. The orange curve gives the expected fraction in a bin of the same
+width under a normal distribution with the panel's mean and standard
+deviation.
+
+```{r gdp-hist, fig.width=10, fig.height=8}
+ladder_hist(gdp, title = "Target GDP in billions of US dollars")
+```
+
+Raw GDP has skewness `r round(s$skewness[1], 2)`. The square root reduces
+it to `r round(s$skewness[2], 2)` and the logarithm to
+`r round(s$skewness[3], 3)`. All three transformations retain every row.
+The reciprocals give large values to the smallest economies.
+
+```{r gdp-qq, fig.width=10, fig.height=8}
+ladder_qq(gdp, title = "Target GDP in billions of US dollars")
+```
+
+The dashed line passes through the quartiles. In a normal Q-Q plot, the
+horizontal axis gives theoretical normal quantiles and the vertical axis
+gives the corresponding observed values. Systematic departures from the line
+show where the distribution differs from a normal distribution. With large
+samples, the plot displays a deterministic subset of ranks including both
+endpoints. Use **max_points = Inf** to display them all.
+
+**Does this mean GDP has to be logged?** No. A predictor in a categorical
+logit model need not have a normal distribution. A quadratic in GDP and
+a quadratic in log GDP can yield very different predictions for large
+economies. Neither histogram tells us whether the probability of trade
+expansion turns down at high GDP. Consider how many different target
+economies support the upper end of the curve.
+
+```{r repeated-gdp}
+large <- trade_example[gdp > 830, c("target", "period")]
+c(rows = nrow(large), target_periods = nrow(unique(large)),
+  targets = length(unique(large$target)))
+```
+
+The `r nrow(large)` rows above 830 billion dollars represent only
+`r nrow(unique(large))` distinct target-periods. Repeated observations
+of the same economy can make a histogram look more informative about
+the upper tail than it is.
+
+To compare those two GDP specifications, keep the other predictors on
+the same scales and plot the predicted probabilities against GDP in
+dollars in both cases. If dependence, distance and partner GDP also
+change scales, a difference between the curves cannot be attributed
+to the transformation of target GDP alone.
+
+## Count the zeros before transforming
+
+Commercial dependence is the target's share of a partner's worldwide
+trade in percentage points. A value of 0.5 means half of one percent.
+
+```{r dependence, fig.width=10, fig.height=3.7}
+dep <- trade_example$dependence_pp
+forms <- c("identity", "log", "asinh")
+sum(dep == 0)
+ladder_hist(dep, transformations = forms,
+            title = "Commercial dependence in percentage points")
+```
+
+The natural log excludes all 30 observations with zero dependence. The inverse hyperbolic sine,
+**asinh**, retains all of them. It is nearly linear close to zero and
+behaves like log(2x) for large positive x. It also accepts negative values.
+This makes it useful when changes near zero and proportional changes at
+higher values both have a substantive interpretation.
+
+Compare the 75th percentile and the maximum on each scale.
+
+```{r upper-tail}
+upper <- quantile(dep, c(0.75, 1))
+round(cbind(original = upper, asinh = asinh(upper)), 3)
+```
+
+The 75th percentile barely changes. The maximum falls from
+`r round(max(dep), 2)` to `r round(asinh(max(dep)), 2)`.
+The transformation mainly compresses the upper tail.
+
+The units affect where that transition occurs. Try the same three
+nonzero shares as fractions and percentage points.
+
+```{r units}
+share <- c(0, 0.001, 0.01, 0.10)
+round(data.frame(share, percentage_points = 100 * share,
+                 asinh_share = asinh(share),
+                 asinh_points = asinh(100 * share)), 5)
+```
+
+The two transformed columns are not proportional. Always report the units
+used before applying asinh. Adding one before taking logs also introduces
+a unit-dependent choice. The optional **log1p** transformation applies
+log(1 + x) explicitly.
+
+## Separate a change in shape from a change in sample
+
+A distance of zero identifies contiguous countries in these data. The
+difference between log distance and asinh distance illustrates why it
+helps to compare two sampling rules.
+
+```{r distances, fig.width=10, fig.height=3.7}
+distance <- trade_example$distance_km
+ladder_hist(distance, transformations = forms,
+            title = "Minimum distance in kilometers")
+a <- ladder_summary(distance, transformations = forms)
+b <- ladder_summary(distance, transformations = forms, sample = "common")
+both <- rbind(a, b)
+both$skewness <- round(both$skewness, 2)
+both[c("transformation", "sample", "n_used", "n_excluded", "skewness")]
+```
+
+On the common sample, the two transformed variables have nearly identical
+skewness. Among all available observations, their skewness differs sharply.
+The 10 observations for contiguous pairs remain at zero under asinh while the
+logarithm excludes them. In fact, **raw distance has less absolute skewness
+than either transformation**. The rationale for considering a transformation
+here is how the importance of another kilometer might change with distance.
+
+Two pairs share a border in each of the five periods. Including the
+logarithm in the common sample removes those ten rows from all three
+plots. Only include transformations relevant to the comparison.
+
+```{r border-gap}
+km <- c(0, min(distance[distance > 0]), max(distance))
+data.frame(km, asinh_km = round(asinh(km), 2))
+```
+
+The shortest positive distance is 20 km. On the asinh scale the gap
+from zero to 20 km is 3.69. The gap from 20 km to the most distant
+pair is about 6.60. Whether a shared border deserves separate treatment
+is a substantive question.
+
+## Edit and save individual plots
+
+Both plotting functions can return one ggplot per transformation.
+The common sample is selected before the plots are separated. Here
+all three histograms use the same 1,190 positive distances.
+
+```{r separate}
+plots <- ladder_hist(distance, transformations = forms, bins = 30,
+                     sample = "common", separate = TRUE)
+names(plots)
+plots$log <- plots$log + ggplot2::labs(title = "Distance between trading partners",
+                                      x = "Natural log of distance in kilometers")
+plots$log
+```
+
+The first call exports one figure. The second saves all three
+histograms as individual PDFs and PNGs. These examples use a temporary
+directory. Replace it with a folder of your choice to keep the files.
+
+```{r export}
+folder <- tempfile("trade-figures-")
+ladder_save(plots$log, file.path(folder, "log_distance.pdf"))
+ladder_save(plots, file.path(folder, "distance"),
+            formats = c("pdf", "png"), dpi = 300)
+list.files(folder)
+```
+
+## Decide whether the transformation is warranted
+
+1. State the comparison of interest in the original units. Decide whether
+   absolute or proportional changes have a clearer interpretation.
+2. Inspect zeros, negative values, observations lost and tail coverage.
+   Compare the same rows when assessing the effect of the scale alone.
+3. If a model is part of the research design, vary one functional form at
+   a time, keeping observations, other controls and prediction settings
+   comparable. Evaluate any associated polynomial terms together.
+4. Compare fitted relationships in the original units, check predictive
+   performance and report material sensitivity. A normal-looking predictor
+   cannot establish that a model fits well.
+
+The package deliberately leaves the final choice to the researcher.
+The plots and summaries above require no regression models.
+
+## Further reading
+
+- Tukey, John W. 1977. *Exploratory Data Analysis*. Addison-Wesley.
+- StataCorp. [Ladder of powers](https://www.stata.com/manuals/rladder.pdf).
+- Lumley, Thomas, Paula Diehr, Scott Emerson, and Lu Chen. 2002.
+  [The Importance of the Normality Assumption in Large Public Health Data Sets](https://doi.org/10.1146/annurev.publhealth.23.100901.140546).
+  The article concerns outcomes in mean comparisons and linear regression.
+- Trenton D. Mize. [Choosing the Right Transformation](https://www.trentonmize.com/teaching/dataviz/03/3-1-choosing-transformations.html).

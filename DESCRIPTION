@@ -1,0 +1,17 @@
+Package: ladpowtuke
+Type: Package
+Title: Compare Distributions Across a Ladder of Transformations
+Version: 0.3.0
+Authors@R: person("Keith A.", "Preble", role = c("aut", "cre"),
+    email = "preblek25@ecu.edu")
+Description: Compare histograms, normal quantile plots and descriptive
+    statistics across the ladder of powers and selected extensions. Count
+    excluded observations and compare transformations on their own eligible
+    observations or a common sample. See Tukey (1977, ISBN:9780201076165).
+License: file LICENSE
+Encoding: UTF-8
+LazyData: true
+Depends: R (>= 4.1.0)
+Imports: ggplot2 (>= 3.4.0), grDevices, grid, rlang, scales, stats, tools
+Suggests: knitr, rmarkdown
+VignetteBuilder: knitr
