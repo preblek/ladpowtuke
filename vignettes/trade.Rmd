@@ -1,11 +1,11 @@
 ---
-title: "Choosing a scale for GDP, trade dependence and distance"
+title: "Why I took a second look at GDP"
 output:
   rmarkdown::html_vignette:
     toc: true
     toc_depth: 2
 vignette: >
-  %\VignetteIndexEntry{Choosing a scale for GDP, trade dependence and distance}
+  %\VignetteIndexEntry{Why I took a second look at GDP}
   %\VignetteEngine{knitr::rmarkdown}
   %\VignetteEncoding{UTF-8}
 ---
@@ -16,16 +16,109 @@ knitr::opts_chunk$set(collapse=TRUE,comment="#>",fig.width=8,fig.height=3.4,
 library(ladpowtuke)
 ```
 
-Imagine comparing two pairs of trading partners. One pair shares a border.
-The second pair is 20 kilometers apart. A logarithm seems attractive because
-a change of 20 kilometers may matter much less to two countries already
-5,000 kilometers apart. Yet the first pair has a distance of zero. Taking
-logs would remove the very comparison that motivated the transformation.
+I was working on a paper about the European Union (EU) and U.S. economic
+sanctions when I found myself spending an inordinate amount of time
+thinking about one of my control variables.
 
-All examples use `trade_example`, a simulated panel included in the
-package. Eight fictional trading partners trade with 30 targets over
-five periods. Each row describes one partner, target and period. A
-target's GDP appears eight times in each period, once for each partner.
+I wanted to know whether EU members that conducted more of their trade
+within the Union were more inclined to withdraw from sanctioned markets
+or to maintain their commercial relationships with those states. To
+follow those relationships over time, I looked at the share of each
+sanctioned state's trade that each EU member accounted for. An EU
+member could trade considerably more with a sanctioned state and still
+lose ground if the target's trade with the rest of the world grew faster.
+
+The control variable was the size of the sanctioned state's economy.
+I had a particular interest in how this one turned out. In an
+[earlier paper](https://doi.org/10.1093/fpa/orad020), I argued that
+medium-sized economies were "just right" for trade-based sanctions
+busting. When I plotted the probability that an EU member would expand
+its commercial relationship with a sanctioned state, I thought I saw
+Goldilocks again.
+
+Then I logged GDP.
+
+```{r study-comparison, echo=FALSE, fig.alt="Between 100 and 500 billion dollars the two expansion curves nearly coincide. Where the rug thins out to the right, the levels curve turns down to 34.9 percent and the log curve rises to 51.1 percent."}
+knitr::include_graphics("figures/target-gdp-comparison.png")
+```
+
+*This figure comes from my research. I generated it separately from
+`ladpowtuke`. The lines show posterior mean probabilities from two Bayesian
+models fitted to the same 37,552 observations. Shading indicates pointwise
+95% credible intervals. Each tick represents one target in one year within
+the plotted GDP range. Predictions give each of the 28 EU members equal
+weight and average over the observed mix of sanctions.*
+
+## Where the curves part company
+
+Follow the two lines from \$100 billion to \$500 billion. At \$100 billion,
+the two estimates are less than a percentage point apart. At \$500
+billion, I get 41.3% with GDP in dollars and 42.3% with the natural
+log of GDP. Had I confined my discussion to those two comparisons,
+I doubt I would have given the transformation much more thought.
+
+Now follow the dashed line past \$830 billion. The predicted probability
+of expansion falls from 43.4% to 34.9% by the time the target's GDP
+reaches \$1.5 trillion. Over the same stretch, the solid line rises
+from 46.2% to 51.1%. That's a gap of 16.2 percentage points at
+\$1.5 trillion. I could have written two very different accounts
+of how attractive the largest sanctioned markets were to EU members.
+
+What interests me most about this figure now is the little row of
+ticks along the bottom. **The two curves pull apart just where the
+ticks become scarce.** I had 1,094 observations above \$830 billion.
+That sounded like quite a bit of information until I counted the
+countries. If 20 EU members traded with the same target in a given
+year, I had 20 commercial relationships but only one value of GDP
+for that target that year. Those 1,094 observations represented just
+41 target-years across 10 countries.
+
+With so few large economies to compare, the shape I allowed each
+curve to take mattered a great deal. The sparse data give me reason
+to be cautious about both curves. They can't tell me which one to
+believe.
+
+## What logging GDP changed
+
+Both curves are plotted in dollars. I changed how GDP entered the
+model. An additional \$10 billion doubles the size of a \$10 billion
+economy. It adds just 1% to a \$1 trillion economy. On the original
+scale the two increases cover exactly the same distance. On the log
+scale, doubling a \$10 billion economy covers the same distance as
+doubling a \$500 billion economy.
+
+```{r changes}
+before <- c(10, 1000, 500)  # billions of US dollars
+after  <- c(20, 1010, 1000)
+data.frame(before, after, change_billions = after - before,
+           change_log = round(log(after) - log(before), 3))
+```
+
+I wanted to allow for the possibility that expansion became less
+likely beyond a certain point. In the first model I centered GDP and
+included its square. In the second, I took the natural log of GDP,
+centered it and squared that centered value. The same increase in
+log GDP can still correspond to quite different changes in the
+probability of expansion depending on where you start.
+
+There is a wrinkle in my comparison. I also logged the EU member's
+GDP and used the inverse hyperbolic sine for commercial dependence
+and geographic distance. I can tell you how much the predictions
+changed between the two models. To find out how much of that
+difference came from logging **target GDP alone**, I would have to
+change just the two target GDP terms and leave everything else alone.
+
+## Looking at the data with `ladpowtuke`
+
+I wanted a way to see which observations a transformation would
+bring closer together, which it would spread apart and which I
+might lose altogether. Those are the comparisons you can make with
+`ladpowtuke` before fitting a model.
+
+For the rest of this tutorial I use `trade_example`, a simulated panel
+included in the package. It contains no observations from the paper.
+Eight fictional trading partners trade with 30 targets over five
+periods. You can run every example below with these data.
 
 ```{r load-data}
 library(ladpowtuke)
@@ -34,18 +127,8 @@ dim(trade_example)
 head(trade_example)
 ```
 
-The example is designed to illustrate choices about measurement. It
-contains no records from an empirical study. See `?trade_example` for
-variable definitions.
-
-## First decide what a change means
-
-For an economy of 10 billion dollars, an increase of 10 billion doubles
-its size. For an economy of 1 trillion dollars, the same increase amounts
-to one percent. If the economic argument concerns an additional dollar of
-market size, begin with GDP in levels. If it concerns proportional increases,
-begin with log GDP. Doubling adds the same amount, log(2), at any positive
-starting value on the log scale.
+Each row describes one partner, target and period. See `?trade_example`
+for variable definitions.
 
 Tukey's ladder orders transformations by power. Moving down from the
 original scale to a square root and then a logarithm compresses large
@@ -89,12 +172,15 @@ show where the distribution differs from a normal distribution. With large
 samples, the plot displays a deterministic subset of ranks including both
 endpoints. Use **max_points = Inf** to display them all.
 
-**Does this mean GDP has to be logged?** No. A predictor in a categorical
-logit model need not have a normal distribution. A quadratic in GDP and
-a quadratic in log GDP can yield very different predictions for large
-economies. Neither histogram tells us whether the probability of trade
-expansion turns down at high GDP. Consider how many different target
-economies support the upper end of the curve.
+If I were choosing a transformation on the basis of symmetry alone,
+I would have a pretty good case for logging GDP here. But the categorical
+logit model I used in the paper does not require GDP to be normally
+distributed. And I still wouldn't know whether the dashed line in
+the opening figure ought to turn down.
+
+I would start by repeating the count that gave me pause in the paper.
+I'll use the same \$830 billion reference point so you can see how
+the count works with the simulated data.
 
 ```{r repeated-gdp}
 large <- trade_example[gdp > 830, c("target", "period")]
@@ -102,21 +188,23 @@ c(rows = nrow(large), target_periods = nrow(unique(large)),
   targets = length(unique(large$target)))
 ```
 
-The `r nrow(large)` rows above 830 billion dollars represent only
-`r nrow(unique(large))` distinct target-periods. Repeated observations
-of the same economy can make a histogram look more informative about
-the upper tail than it is.
-
-To compare those two GDP specifications, keep the other predictors on
-the same scales and plot the predicted probabilities against GDP in
-dollars in both cases. If dependence, distance and partner GDP also
-change scales, a difference between the curves cannot be attributed
-to the transformation of target GDP alone.
+The `r nrow(large)` rows above \$830 billion represent only
+`r nrow(unique(large))` distinct target-periods. Here I know exactly
+why. Each target's GDP appears eight times per period, once for each
+trading partner. Logging GDP makes the distribution more symmetric.
+It doesn't give me any more large economies to compare.
 
 ## Count the zeros before transforming
 
-Commercial dependence is the target's share of a partner's worldwide
-trade in percentage points. A value of 0.5 means half of one percent.
+For commercial dependence, I reversed the comparison I made at the
+outset. I wanted to know how important the sanctioned state was to
+the EU member. I measured the target's share of the member's worldwide
+trade in the previous year. An EU member that had done no business
+with the target that year had a perfectly meaningful value of zero.
+Taking logs would cost me precisely those observations.
+
+In the simulated data, dependence is measured in percentage points.
+A value of 0.5 means half of one percent.
 
 ```{r dependence, fig.width=10, fig.height=3.7}
 dep <- trade_example$dependence_pp
@@ -160,9 +248,11 @@ log(1 + x) explicitly.
 
 ## Separate a change in shape from a change in sample
 
-A distance of zero identifies contiguous countries in these data. The
-difference between log distance and asinh distance illustrates why it
-helps to compare two sampling rules.
+A zero for minimum distance had an equally straightforward interpretation
+in my paper. The two countries shared a border. I could see a reason
+to treat another 20 kilometers differently for two countries already
+5,000 kilometers apart. I couldn't see a reason to drop all the neighbors
+from the analysis. Here is how I check what happens to those pairs.
 
 ```{r distances, fig.width=10, fig.height=3.7}
 distance <- trade_example$distance_km
@@ -223,21 +313,22 @@ ladder_save(plots, file.path(folder, "distance"),
 list.files(folder)
 ```
 
-## Decide whether the transformation is warranted
+## Back to Goldilocks
 
-1. State the comparison of interest in the original units. Decide whether
-   absolute or proportional changes have a clearer interpretation.
-2. Inspect zeros, negative values, observations lost and tail coverage.
-   Compare the same rows when assessing the effect of the scale alone.
-3. If a model is part of the research design, vary one functional form at
-   a time, keeping observations, other controls and prediction settings
-   comparable. Evaluate any associated polynomial terms together.
-4. Compare fitted relationships in the original units, check predictive
-   performance and report material sensitivity. A normal-looking predictor
-   cannot establish that a model fits well.
+I was quite prepared to explain why commercial expansion became less
+likely among the largest sanctioned economies. After all, I had already
+written a paper on the subject. What gave me pause was how much of
+that explanation would have rested on the part of the figure where
+I had the least information.
 
-The package deliberately leaves the final choice to the researcher.
-The plots and summaries above require no regression models.
+If I were reviewing this comparison, I'd want to see the two models
+estimated on the same observations with only the target GDP terms
+changed. I'd compare their predictions at the same dollar amounts,
+hold the other predictors fixed and check how well each model
+predicted observations left out of estimation. I'd also want to see
+those little ticks along the bottom. Without them I could tell you
+exactly where the models disagreed and very little about how many
+countries I was relying on to settle the matter.
 
 ## Further reading
 
