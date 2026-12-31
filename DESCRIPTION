@@ -15,3 +15,6 @@ Depends: R (>= 4.1.0)
 Imports: ggplot2 (>= 3.4.0), grDevices, grid, rlang, scales, stats, tools
 Suggests: knitr, rmarkdown
 VignetteBuilder: knitr
+URL: https://preblek.github.io/ladpowtuke/, https://github.com/preblek/ladpowtuke
+BugReports: https://github.com/preblek/ladpowtuke/issues
+Config/Needs/website: pkgdown, ragg

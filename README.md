@@ -4,14 +4,19 @@ Explore how rescaling a numeric variable changes its distribution and
 which observations remain available. The package produces descriptive
 statistics and editable ggplot2 graphics. It does not fit models.
 
+[Tutorial](https://preblek.github.io/ladpowtuke/articles/trade.html) |
+[Examples](https://preblek.github.io/ladpowtuke/articles/examples.html) |
+[Reference](https://preblek.github.io/ladpowtuke/reference/index.html) |
+[Download the first release](https://github.com/preblek/ladpowtuke/releases/tag/v0.3.0)
+
 ## Getting started
 
-From a local checkout, run the following in the package directory.
+Run these commands in R 4.1 or newer.
 Building the vignette requires knitr, rmarkdown and Pandoc.
 
 ```r
 install.packages(c("remotes", "knitr", "rmarkdown"))
-remotes::install_local(".", build_vignettes = TRUE, upgrade = "never")
+remotes::install_github("preblek/ladpowtuke", build_vignettes = TRUE, upgrade = "never")
 library(ladpowtuke)
 vignette("trade", package = "ladpowtuke")
 ```

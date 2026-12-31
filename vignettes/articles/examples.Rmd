@@ -1,0 +1,102 @@
+---
+title: "Examples you can run in R"
+output: rmarkdown::html_document
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(fig.width=9, fig.height=3.9, out.width="100%", collapse=TRUE)
+```
+
+Each example uses the package's simulated trade data or a short vector
+defined below. Run this setup first.
+
+```{r load}
+library(ladpowtuke)
+data(trade_example)
+forms <- c("identity", "log", "asinh")
+```
+
+## Keep track of shared borders
+
+A distance of zero means that the two countries share a border. When
+you compare log distance with distance in kilometers, check which pairs
+remain in each panel.
+
+```{r available}
+km <- trade_example$distance_km
+ladder_hist(km, transformations = forms, normal = FALSE,
+            title = "Distance between trading partners")
+```
+
+Now require every observation to be valid on every scale.
+
+```{r common}
+ladder_hist(km, transformations = forms, sample = "common", normal = FALSE,
+            title = "Distances for the same 1,190 observations")
+```
+
+The ten observations at zero disappear from all three panels.
+The gap at the left of the asinh plot shrinks. This is a useful
+comparison even if you want to keep every neighboring pair in your analysis.
+
+## Compare changes that can be negative
+
+A change in a country's trade share can be negative, zero or positive.
+Taking a natural log discards every loss and every unchanged share.
+
+```{r negative}
+change <- c(-12, -4, -2, -1, 0, 0, 1, 2, 3, 4, 12)
+s <- ladder_summary(change, transformations = forms)
+s[c("formula", "n_negative", "n_zero", "n_used", "n_excluded")]
+```
+
+The inverse hyperbolic sine keeps all eleven values and preserves
+the sign of each change. Squaring the change would give a gain and
+a loss of the same size identical values.
+
+## Inspect the tails of GDP
+
+A normal Q-Q plot compares observed values with the quantiles of a
+normal distribution. A point far from the dashed reference line tells
+you where the distributions differ. It cannot tell you whether that
+economy has an unusually large influence on a regression.
+
+```{r tails}
+ladder_qq(trade_example, target_gdp_billions,
+          transformations = c("identity", "sqrt", "log"),
+          title = "Target GDP in billions of US dollars")
+```
+
+## Check the units of commercial dependence
+
+A share of 0.01 and a share of 1 percent describe the same relationship.
+Applying asinh after changing units changes the shape of the scale.
+
+```{r units}
+pp <- c(0, 0.1, 1, 5, 10)
+round(data.frame(percent = pp, fraction = pp / 100,
+                 asinh_percent = asinh(pp),
+                 asinh_fraction = asinh(pp / 100)), 4)
+```
+
+The last two columns differ by a factor of nearly 100 at 0.1 percent.
+At 10 percent the factor is closer to 30. Report the units used in the transformation.
+
+## Save one figure or a whole set
+
+```{r panels, fig.width=6, fig.height=4}
+panels <- ladder_hist(trade_example, dependence_pp,
+                      transformations = forms, separate = TRUE)
+panels$asinh <- panels$asinh +
+  ggplot2::labs(title = "Commercial dependence",
+                x = "Inverse hyperbolic sine of the share in percentage points")
+panels$asinh
+```
+
+```{r save, eval=FALSE}
+ladder_save(panels$asinh, "figures/dependence.pdf")
+ladder_save(panels, "figures/shares", formats = c("pdf", "png"))
+```
+
+The second call creates six files. Each filename includes the transformation
+so you can identify it later. See `ladder_save()` for sizing and resolution.

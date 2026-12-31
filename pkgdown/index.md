@@ -1,0 +1,64 @@
+# Choosing a scale for your data
+
+<div class="ladpowtuke-intro">
+<p class="ladpowtuke-kicker">THE LADPOWTUKE R PACKAGE</p>
+<p class="ladpowtuke-lead">Taking the log of distance removes every pair of countries that shares a border. How much does that change what you see?</p>
+<p>Compare Tukey’s ladder of powers with other transformations in R. Inspect the distribution of each variable, count the observations you lose and repeat the comparison on the same rows.</p>
+<p class="ladpowtuke-actions"><a class="btn btn-primary" href="articles/trade.html">Start the tutorial</a> <a class="btn btn-outline-primary" href="articles/examples.html">Explore the examples</a></p>
+</div>
+
+<figure class="ladpowtuke-hero">
+<picture><source media="(max-width: 600px)" srcset="images/distance-mobile.png"><img src="images/distance.png" alt="Three distance histograms. The original and inverse hyperbolic sine include all 1,200 simulated observations. The logarithm excludes the ten shared-border observations."></picture>
+<figcaption>Two pairs of countries share a border in all five periods. The natural log excludes those ten observations. The inverse hyperbolic sine keeps them at zero, well to the left of the other pairs.</figcaption>
+</figure>
+
+## Install ladpowtuke
+
+Download the [R source package for version 0.3.0](https://github.com/preblek/ladpowtuke/releases/download/v0.3.0/ladpowtuke_0.3.0.tar.gz) and run these commands from your download folder in R 4.1 or later.
+
+```r
+install.packages(c("ggplot2", "rlang", "scales"))
+install.packages("ladpowtuke_0.3.0.tar.gz", repos = NULL, type = "source")
+library(ladpowtuke)
+```
+
+For the latest development version, use `remotes::install_github("preblek/ladpowtuke")`.
+
+## Reproduce the comparison
+
+The package includes a [simulated trade panel](reference/trade_example.html). Each row describes one pair of countries in one period. The following code reproduces the three distributions above.
+
+```r
+library(ladpowtuke)
+data(trade_example)
+forms <- c("identity", "log", "asinh")
+ladder_hist(trade_example, distance_km, transformations = forms,
+            normal = FALSE, title = "Distance between trading partners")
+```
+
+Now add `sample = "common"` to use only the 1,190 distances that all three transformations can accommodate.
+
+```r
+ladder_hist(trade_example, distance_km, transformations = forms,
+            sample = "common", normal = FALSE)
+```
+
+The two transformed distributions now look remarkably similar. The first comparison changed both the scale and the observations. The second isolates the change in scale.
+
+## Choosing a transformation
+
+An additional 100 kilometers may matter more for two nearby countries than for two countries an ocean apart. That is a reason to consider a transformation. A more symmetric histogram alone cannot establish how distance affects trade.
+
+- [Follow the tutorial](articles/trade.html) to compare GDP, commercial dependence and distance.
+- [Try the examples](articles/examples.html) to explore zeros, negative values, measurement units and plot exports.
+- [Browse the reference](reference/index.html) for function arguments and examples.
+
+## Further reading
+
+**Choosing a functional form.** [Rönkkö, Aalto, Tenhunen and Aguirre-Urreta (2022)](https://doi.org/10.1177/1094428121991907) explain why the expected relationship between variables should guide the choice of scale. Their discussion of curved relationships is particularly useful when a turning point appears near the edge of the data.
+
+**Understanding normality.** [Lumley, Diehr, Emerson and Chen (2002)](https://doi.org/10.1146/annurev.publhealth.23.100901.140546) use simulations to examine mean comparisons and linear regression with highly skewed outcomes. Before transforming an outcome, consider whether the mean on the new scale still answers the question you set out to study.
+
+**From coefficients to predictions.** [Rainey (2017)](https://doi.org/10.1017/pan.2017.11) examines what happens when we convert coefficients into predicted probabilities and other quantities. An unbiased coefficient estimate can still yield a biased prediction in a finite sample.
+
+The [tutorial](articles/trade.html#further-reading) includes full references and links to the graphical ladder that inspired the package.

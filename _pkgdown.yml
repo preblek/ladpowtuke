@@ -1,0 +1,37 @@
+url: https://preblek.github.io/ladpowtuke/
+destination: docs
+development:
+  mode: unreleased
+template:
+  bootstrap: 5
+  bslib:
+    primary: "#126b68"
+    link-color: "#126b68"
+    base_font: "-apple-system, BlinkMacSystemFont, Segoe UI, sans-serif"
+    heading_font: "-apple-system, BlinkMacSystemFont, Segoe UI, sans-serif"
+    code_font: "SFMono-Regular, Consolas, monospace"
+home:
+  title: Choosing a scale for your data
+  description: Compare transformations in R, see which observations each one keeps and export editable ggplot2 figures.
+navbar:
+  structure:
+    left: [tutorial, gallery, reference, news]
+    right: [search, github]
+  components:
+    tutorial:
+      text: Tutorial
+      href: articles/trade.html
+    gallery:
+      text: Examples
+      href: articles/examples.html
+articles:
+- title: Explore transformations
+  contents: [trade, articles/examples]
+reference:
+- title: Compare transformations
+  desc: Explore distributions with ladder_hist(), ladder_qq() and ladder_summary().
+  contents: [ladder_hist]
+- title: Save your plots
+  contents: [ladder_save]
+- title: Practice data
+  contents: [trade_example]

@@ -241,9 +241,46 @@ The plots and summaries above require no regression models.
 
 ## Further reading
 
+### Choosing the relationship to model
+
+Rönkkö, Mikko, Eero Aalto, Henni Tenhunen, and Miguel I. Aguirre-Urreta.
+2022. [Eight Simple Guidelines for Improved Understanding of Transformations and Nonlinear Effects](https://doi.org/10.1177/1094428121991907).
+*Organizational Research Methods* 25(1), 48–87.
+
+Guidelines 1, 6 and 7 are especially relevant to the GDP example. Start
+with the relationship you expect. A quadratic term imposes a particular
+curve. If you fit one, plot the predictions with uncertainty and show
+where the data are concentrated. A histogram of GDP alone cannot tell
+you whether trade peaks among medium-sized economies.
+
+### Interpreting a skewed outcome
+
+Lumley, Thomas, Paula Diehr, Scott Emerson, and Lu Chen. 2002.
+[The Importance of the Normality Assumption in Large Public Health Data Sets](https://doi.org/10.1146/annurev.publhealth.23.100901.140546).
+*Annual Review of Public Health* 23, 151–169.
+
+The authors study t-tests and linear regression with nonnormal outcomes
+in large samples. Their examples illustrate why the quantity we want
+to compare matters. A difference in mean trade in dollars and a difference
+in mean log trade answer different questions. The article concerns
+outcomes, whereas the GDP example above concerns a predictor.
+
+### From coefficients to predictions
+
+Rainey, Carlisle. 2017.
+[Transformation-Induced Bias: Unbiased Coefficients Do Not Imply Unbiased Quantities of Interest](https://doi.org/10.1017/pan.2017.11).
+*Political Analysis* 25, 402–409.
+
+Taking the log of GDP changes a predictor before fitting a model.
+Converting a fitted model’s coefficients into a predicted probability
+is another kind of transformation. Rainey shows how a nonlinear
+calculation can introduce finite-sample bias even with unbiased
+coefficient estimates. If a study reports changes in predicted
+probabilities, those changes deserve their own assessment. A histogram
+of a predictor cannot diagnose this problem.
+
+### Exploring the ladder
+
 - Tukey, John W. 1977. *Exploratory Data Analysis*. Addison-Wesley.
 - StataCorp. [Ladder of powers](https://www.stata.com/manuals/rladder.pdf).
-- Lumley, Thomas, Paula Diehr, Scott Emerson, and Lu Chen. 2002.
-  [The Importance of the Normality Assumption in Large Public Health Data Sets](https://doi.org/10.1146/annurev.publhealth.23.100901.140546).
-  The article concerns outcomes in mean comparisons and linear regression.
 - Trenton D. Mize. [Choosing the Right Transformation](https://www.trentonmize.com/teaching/dataviz/03/3-1-choosing-transformations.html).

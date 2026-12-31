@@ -1,0 +1,20 @@
+:root { --ladpowtuke-ink: #183538; --ladpowtuke-muted: #536569; --ladpowtuke-line: #dbe5e5; }
+body { font-size: 17px; line-height: 1.65; color: var(--ladpowtuke-ink); }
+.navbar { border-bottom: 1px solid var(--ladpowtuke-line); }
+.navbar-brand { font-weight: 750; letter-spacing: -.03em; }
+h1, h2, h3 { letter-spacing: -.025em; }
+h1 { font-weight: 750; }
+.ladpowtuke-kicker { font-size: .875rem; letter-spacing: .12em; font-weight: 700; color: #126b68; margin-top: 1.5rem; }
+.ladpowtuke-lead { font-size: clamp(1.25rem, 2.5vw, 1.65rem); line-height: 1.45; max-width: 46rem; }
+.ladpowtuke-actions { display: flex; flex-wrap: wrap; gap: .65rem; margin: 1.5rem 0; }
+.ladpowtuke-actions .btn { font-size: 1rem; padding: .65rem 1rem; }
+.ladpowtuke-hero { margin: 2rem 0; }
+.ladpowtuke-hero img { width: 100%; height: auto; border: 1px solid var(--ladpowtuke-line); border-radius: 6px; }
+figcaption, .ladpowtuke-note { font-size: .9rem; color: var(--ladpowtuke-muted); line-height: 1.55; margin-top: .6rem; }
+.ladpowtuke-takeaway { border-left: 4px solid #126b68; padding: .75rem 1.1rem; background: #f1f7f7; margin: 1.3rem 0; }
+a:focus-visible, button:focus-visible { outline: 3px solid #c77938; outline-offset: 3px; }
+pre { font-size: .875rem; }
+@media (max-width: 767px) { .ladpowtuke-actions .btn { width: 100%; } }
+.ladpowtuke-hero { margin: 1.4rem 0 1.8rem; }
+.ladpowtuke-hero figcaption { margin-top: .8rem; }
+.ladpowtuke-intro .ladpowtuke-lead { margin-bottom: .8rem; }
