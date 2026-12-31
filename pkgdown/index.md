@@ -72,6 +72,8 @@ An additional 100 kilometers may matter more for two nearby countries than for t
 
 **The ladder of powers.** John W. Tukey (1977), [*Exploratory Data Analysis*](https://books.google.com/books/about/Exploratory_Data_Analysis.html?id=UT9dAAAAIAAJ), Addison-Wesley. Chapter 3, “Easy Re-expression,” introduces the idea of moving between scales.
 
+**A visual introduction.** David Scott’s [*Tukey’s Ladder of Powers*](https://onlinestatbook.com/2/transformations/tukey.html) illustrates how a transformation can straighten a curved relationship. For negative powers Scott uses a minus sign to preserve the ordering of positive values. The package uses ordinary reciprocals, which reverse that ordering.
+
 **Choosing a functional form.** [Rönkkö, Aalto, Tenhunen and Aguirre-Urreta (2022)](https://doi.org/10.1177/1094428121991907) explain why the expected relationship between variables should guide the choice of scale. Their discussion of curved relationships is particularly useful when a turning point appears near the edge of the data.
 
 **Understanding normality.** [Lumley, Diehr, Emerson and Chen (2002)](https://doi.org/10.1146/annurev.publhealth.23.100901.140546) use simulations to examine mean comparisons and linear regression with highly skewed outcomes. Before transforming an outcome, consider whether the mean on the new scale still answers the question you set out to study.

@@ -166,7 +166,9 @@ positive values. Moving up to a square or cube spreads them apart.
 A logarithm occupies the zero-power position by convention. The default
 grid uses the nine expressions in Stata's graphical ladder, including
 ordinary reciprocals. For positive inputs these reciprocals reverse order.
-Choosing a direction matters when interpreting an association.
+In his [illustrated introduction to Tukey's ladder](https://onlinestatbook.com/2/transformations/tukey.html),
+David Scott uses a minus sign for negative powers to preserve order.
+For example, where the package uses `1/x`, Scott uses `-1/x`.
 
 ```{r first-steps}
 gdp <- trade_example$target_gdp_billions
@@ -409,5 +411,6 @@ of a predictor cannot diagnose this problem.
 ### Exploring the ladder
 
 - Tukey, John W. 1977. [*Exploratory Data Analysis*](https://books.google.com/books/about/Exploratory_Data_Analysis.html?id=UT9dAAAAIAAJ). Addison-Wesley. See Chapter 3, “Easy Re-expression.”
+- Scott, David. [Tukey's Ladder of Powers](https://onlinestatbook.com/2/transformations/tukey.html). *Online Statistics Education*.
 - StataCorp. [Ladder of powers](https://www.stata.com/manuals/rladder.pdf).
 - Trenton D. Mize. [Choosing the Right Transformation](https://www.trentonmize.com/teaching/dataviz/03/3-1-choosing-transformations.html).
