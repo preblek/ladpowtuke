@@ -224,16 +224,48 @@ plot(shifts, title = "Trade trajectories as target GDP rises from $500 billion t
   ggplot2::scale_x_continuous(limits = c(-11, 11), breaks = seq(-10, 10, 5))
 ```
 
-Read each dot as the change in predicted probability between the two
-GDP values. In the first model, the probability of expansion falls by
-6.38 percentage points and almost all of that shift goes to contraction.
-In the second, expansion gains 8.85 points as both contraction and
-stability become less likely.
+Had I estimated only the first model, I might have written that EU members
+were less likely to expand their share of a sanctioned state's trade in
+the largest markets. Look at the two dots in the expansion panel. Moving
+from a \$500 billion economy to a \$1.5 trillion economy, the predicted
+probability of expansion falls by 6.38 percentage points with GDP in
+levels. With log GDP, it rises by 8.85 points. **I could have written
+the opposite conclusion using the same 37,552 observations.**
 
-What I find particularly interesting is that the choice of transformation has implications for 
-the substantive conclusions I would draw from the analysis. Although I transformed several independent 
-variables simultaneously, the differences between the two specifications illustrate why applied researchers should examine 
+The dashed line marks zero change. The dots for contraction also fall
+on opposite sides of that line. Stability becomes less likely in both
+models, although the change is small in the first.
+
+What I find particularly interesting is that the choice of transformation has implications for
+the substantive conclusions I would draw from the analysis. Although I transformed several independent
+variables simultaneously, the differences between the two specifications illustrate why applied researchers should examine
 how their findings change when they transform their variables.
+
+### What I would check before writing up the results
+
+1. **Decide which comparison makes sense for the argument.** An extra
+   \$100 billion doubles a \$100 billion economy but adds only 10% to a
+   \$1 trillion economy. If I'm interested in the size of the additional
+   market, I'd start with GDP in dollars and compare equal dollar
+   increases. If proportional differences in market size matter more,
+   I'd start with log GDP and compare equal percentage increases.
+   [Try both with `ladder_changes()`](#compare-the-same-increase-on-four-scales).
+2. **Count the countries behind the estimates.** The [two curves pull
+   apart](trade.html#where-the-curves-part-company) where I have the
+   fewest large economies. Above \$830 billion, 1,094 observations
+   represent just 41 target-years across 10 countries. Twenty EU members
+   trading with the same target in one year give me twenty observations
+   of the same GDP. [Use `ladder_support()` to count distinct cases](#count-the-countries-behind-the-rows)
+   where your models disagree.
+3. **Change one predictor at a time.** I also transformed the EU member's
+   GDP, commercial dependence and distance. To isolate the role of target
+   GDP, I'd change how it enters the model, update its squared term and
+   keep the sample, other predictors and prediction settings fixed.
+   Then I'd use `ladder_contrasts()` to repeat the same comparison.
+
+Until I can explain the reversal, I'd report both estimates and qualify
+any claim about whether EU members are more or less likely to expand
+their trade shares in the largest sanctioned markets.
 
 ## Save one figure or a whole set
 
