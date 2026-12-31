@@ -3,7 +3,7 @@
 <div class="ladpowtuke-intro">
 <p class="ladpowtuke-kicker">THE LADPOWTUKE R PACKAGE</p>
 <p class="ladpowtuke-lead">Taking the log of distance removes every pair of countries that shares a border. How much does that change what you see?</p>
-<p>Compare Tukey’s ladder of powers with other transformations in R. Inspect the distribution of each variable, count the observations you lose and repeat the comparison on the same rows.</p>
+<p>Compare <a href="https://books.google.com/books/about/Exploratory_Data_Analysis.html?id=UT9dAAAAIAAJ">Tukey’s ladder of powers</a> with other transformations in R. Inspect the distribution of each variable, count the observations you lose and repeat the comparison on the same rows.</p>
 <p class="ladpowtuke-actions"><a class="btn btn-primary" href="articles/examples.html#compare-the-same-increase-on-four-scales">Try the new functions</a> <a class="btn btn-outline-primary" href="articles/trade.html">Start the tutorial</a></p>
 </div>
 
@@ -69,6 +69,8 @@ An additional 100 kilometers may matter more for two nearby countries than for t
 - [Browse the reference](reference/index.html) for function arguments and examples.
 
 ## Further reading
+
+**The ladder of powers.** John W. Tukey (1977), [*Exploratory Data Analysis*](https://books.google.com/books/about/Exploratory_Data_Analysis.html?id=UT9dAAAAIAAJ), Addison-Wesley. Chapter 3, “Easy Re-expression,” introduces the idea of moving between scales.
 
 **Choosing a functional form.** [Rönkkö, Aalto, Tenhunen and Aguirre-Urreta (2022)](https://doi.org/10.1177/1094428121991907) explain why the expected relationship between variables should guide the choice of scale. Their discussion of curved relationships is particularly useful when a turning point appears near the edge of the data.
 

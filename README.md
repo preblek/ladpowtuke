@@ -1,6 +1,7 @@
 # ladpowtuke
 
-Explore how rescaling a numeric variable changes its distribution and
+Explore [Tukey's ladder of powers](https://books.google.com/books/about/Exploratory_Data_Analysis.html?id=UT9dAAAAIAAJ)
+and see how rescaling a numeric variable changes its distribution and
 which observations remain available. The package produces descriptive
 statistics and editable ggplot2 graphics. It does not fit models.
 

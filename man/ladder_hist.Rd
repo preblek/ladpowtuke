@@ -92,7 +92,8 @@ and all rows omitted including pre-existing non-finite values.}
 Descriptive statistics in the transformed units. Undefined values are NA.}
 }}
 \references{
-Tukey, J. W. (1977). \emph{Exploratory Data Analysis}. Addison-Wesley.
+Tukey, J. W. (1977). \href{https://books.google.com/books/about/Exploratory_Data_Analysis.html?id=UT9dAAAAIAAJ}{\emph{Exploratory Data Analysis}}.
+Addison-Wesley. See Chapter 3, \dQuote{Easy Re-expression}.
 
 StataCorp. \emph{Ladder of powers}. \url{https://www.stata.com/manuals/rladder.pdf}
 }

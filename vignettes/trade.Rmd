@@ -159,7 +159,8 @@ head(trade_example)
 Each row describes one partner, target and period. See `?trade_example`
 for variable definitions.
 
-Tukey's ladder orders transformations by power. Moving down from the
+[Tukey's ladder of powers](https://books.google.com/books/about/Exploratory_Data_Analysis.html?id=UT9dAAAAIAAJ)
+orders transformations by power. Moving down from the
 original scale to a square root and then a logarithm compresses large
 positive values. Moving up to a square or cube spreads them apart.
 A logarithm occupies the zero-power position by convention. The default
@@ -407,6 +408,6 @@ of a predictor cannot diagnose this problem.
 
 ### Exploring the ladder
 
-- Tukey, John W. 1977. *Exploratory Data Analysis*. Addison-Wesley.
+- Tukey, John W. 1977. [*Exploratory Data Analysis*](https://books.google.com/books/about/Exploratory_Data_Analysis.html?id=UT9dAAAAIAAJ). Addison-Wesley. See Chapter 3, “Easy Re-expression.”
 - StataCorp. [Ladder of powers](https://www.stata.com/manuals/rladder.pdf).
 - Trenton D. Mize. [Choosing the Right Transformation](https://www.trentonmize.com/teaching/dataviz/03/3-1-choosing-transformations.html).
