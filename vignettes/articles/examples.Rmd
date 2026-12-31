@@ -230,11 +230,10 @@ GDP values. In the first model, the probability of expansion falls by
 In the second, expansion gains 8.85 points as both contraction and
 stability become less likely.
 
-I also changed how I measured the EU member's GDP, commercial dependence
-and distance. The comparison shows how much my conclusion depended on
-the specification. It cannot isolate the contribution of logging target
-GDP alone. I saved the means and pointwise intervals for this comparison,
-so I can show the changes but cannot recover their paired credible intervals.
+What I find particularly interesting is that the choice of transformation has implications for 
+the substantive conclusions I would draw from the analysis. Although I transformed several independent 
+variables simultaneously, the differences between the two specifications illustrate why applied researchers should examine 
+how their findings change when they transform their variables.
 
 ## Save one figure or a whole set
 
